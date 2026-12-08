@@ -169,6 +169,24 @@ figcaption i, figcaption span { color: var(--tekst-2); font-style: normal; }
 .komunikat.sukces { background: #e6f6ec; border-color: #bfe5cc; color: #0f3d22; }
 
 .lista-zmian { margin-top: var(--odstep); }
+
+/* Galeria przykładowych scen */
+#planszaGry { margin-bottom: var(--odstep); }
+.galeria-siatka { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--odstep); }
+.scena {
+  display: flex; flex-direction: column; gap: 8px; padding: 0; text-align: left;
+  background: none; border: none; font: inherit; color: var(--tekst); cursor: pointer;
+}
+.scena canvas {
+  width: 100%; height: auto; display: block; border-radius: 4px;
+  outline: 2px solid transparent; outline-offset: 2px; transition: outline-color .15s, transform .15s;
+}
+.scena span { font-size: 14px; font-weight: 500; }
+.scena:hover canvas { transform: translateY(-2px); }
+.scena:active canvas { transform: none; }
+.scena[aria-pressed="true"] canvas { outline-color: var(--tekst); }
+.scena:focus-visible { outline: none; }
+.scena:focus-visible canvas { outline-color: var(--znacznik); }
 .lista-zmian ol { padding-left: 22px; color: var(--tekst-2); columns: 2; column-gap: 32px; }
 .lista-zmian li { margin-bottom: 4px; }
 .lista-zmian li b { color: var(--tekst); font-weight: 500; }
@@ -205,6 +223,7 @@ figcaption i, figcaption span { color: var(--tekst-2); font-style: normal; }
 @media (max-width: 1000px) {
   .uklad-wyniku, .ustawienia-gry { grid-template-columns: 1fr; }
   .siatka-etapow { grid-template-columns: repeat(2, 1fr); }
+  .galeria-siatka { grid-template-columns: repeat(3, 1fr); }
 }
 @media (max-width: 720px) {
   h1 { font-size: 22px; }
@@ -216,6 +235,8 @@ figcaption i, figcaption span { color: var(--tekst-2); font-style: normal; }
   .strefa { min-height: 150px; }
   .podglad-naglowek { flex-direction: column; gap: 12px; }
   .podglad-obrazy { grid-template-columns: 1fr; }
+  .galeria-siatka { grid-template-columns: 1fr 1fr; }
+  .galeria-siatka .scena:last-child:nth-child(odd) { grid-column: span 2; }
   .plansza, .siatka-etapow { grid-template-columns: 1fr; }
   .lista-zmian ol { columns: 1; }
   .statystyki { gap: 20px; }

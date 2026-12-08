@@ -285,6 +285,7 @@
       const img = await wczytajPlik(plik);
       gra.zrodlo = naPiksele(img);
       ustawMiniature($('strefaGra'), $('miniGra'), gra.zrodlo);
+      zaznaczScene(null);
     } catch (e) { alert(e.message); }
   });
 
@@ -297,15 +298,42 @@
 
   $('liczbaRoznic').addEventListener('input', e => { $('oLiczba').textContent = e.target.value; });
 
-  $('przykladGra').addEventListener('click', () => {
-    gra.zrodlo = naPiksele(Przyklad.utworz(false));
+  // Galeria przykładowych scen: kliknięcie od razu tworzy grę
+  function zaznaczScene(id) {
+    document.querySelectorAll('#galeriaScen .scena').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scena === id)));
+  }
+
+  function wybierzScene(id) {
+    gra.zrodlo = naPiksele(Przyklad.utworzScene(id));
     ustawMiniature($('strefaGra'), $('miniGra'), gra.zrodlo);
+    zaznaczScene(id);
     nowaGra();
+    const plynnie = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('planszaGry').scrollIntoView({ behavior: plynnie ? 'smooth' : 'auto', block: 'start' });
+  }
+
+  Przyklad.SCENY.forEach(({ id, nazwa }) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'scena';
+    b.dataset.scena = id;
+    b.setAttribute('aria-pressed', 'false');
+    const c = document.createElement('canvas');
+    const mini = Przyklad.utworzScene(id);
+    c.width = 360; c.height = Math.round(360 * mini.height / mini.width);
+    c.getContext('2d').drawImage(mini, 0, 0, c.width, c.height);
+    const podpis = document.createElement('span');
+    podpis.textContent = nazwa;
+    b.append(c, podpis);
+    b.addEventListener('click', () => wybierzScene(id));
+    $('galeriaScen').appendChild(b);
   });
+
   $('generujGre').addEventListener('click', () => {
     if (!gra.zrodlo) {
-      gra.zrodlo = naPiksele(Przyklad.utworz(false));
+      gra.zrodlo = naPiksele(Przyklad.utworzScene(Przyklad.SCENY[0].id));
       ustawMiniature($('strefaGra'), $('miniGra'), gra.zrodlo);
+      zaznaczScene(Przyklad.SCENY[0].id);
     }
     nowaGra();
   });
