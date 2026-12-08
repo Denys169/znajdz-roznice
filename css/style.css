@@ -1,0 +1,230 @@
+/* ===== Zmienne =====
+   Interfejs jest bezbarwny: kolor pojawia się tylko na obrazach,
+   na ramkach zaznaczonych różnic (niebieski) i w stanach gry. */
+:root {
+  --tlo: #f2f4f7;
+  --panel: #ffffff;
+  --panel-2: #eef0f3;
+  --ramka: #e3e5e8;
+  --kontrolka: #cfd3d8;
+  --tekst: #0a0a0a;
+  --tekst-2: #5f6368;
+  --glowny: #141414;
+  --znacznik: #1d5fbf;
+  --zielony: #247b50;
+  --promien: 8px;
+  --promien-maly: 6px;
+  --odstep: 16px;
+  --bok: max(clamp(16px, 4vw, 48px), calc((100% - 1320px) / 2 + clamp(16px, 4vw, 48px)));
+  --font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--tlo);
+  color: var(--tekst);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; }
+h1 { font-size: 28px; letter-spacing: -0.02em; }
+h2 { font-size: 18px; margin-bottom: 14px; }
+h3 { font-size: 16px; margin-bottom: 6px; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--znacznik); outline-offset: 2px; }
+
+/* ===== Nagłówek ===== */
+.naglowek {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+  padding: 0 var(--bok);
+  background: var(--panel);
+  border-bottom: 1px solid var(--ramka);
+}
+.logo { font-weight: 700; font-size: 17px; letter-spacing: -0.01em; padding: 16px 0; }
+
+.zakladki { display: flex; gap: 24px; }
+.zakladka {
+  position: relative;
+  background: none; border: none; color: var(--tekst-2); font: inherit; font-weight: 500;
+  padding: 18px 0 16px; cursor: pointer; transition: color .15s;
+}
+.zakladka::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: var(--tekst); transform: scaleX(0); transition: transform .2s;
+}
+.zakladka:hover { color: var(--tekst); }
+.zakladka.aktywna { color: var(--tekst); }
+.zakladka.aktywna::after { transform: scaleX(1); }
+
+/* ===== Układ ===== */
+main { flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; padding: 36px clamp(16px, 4vw, 48px) 64px; }
+.sekcja { display: none; }
+.sekcja.aktywna { display: block; }
+
+.wstep { margin-bottom: 24px; max-width: 760px; }
+.wstep p { color: var(--tekst-2); margin-top: 8px; font-size: 16px; }
+
+.panel { background: var(--panel); border: 1px solid var(--ramka); border-radius: var(--promien); padding: 20px; }
+
+/* ===== Przyciski ===== */
+.przycisk {
+  height: 38px; padding: 0 16px;
+  background: var(--glowny); color: #fff; border: 1px solid var(--glowny);
+  font: inherit; font-size: 14px; font-weight: 500;
+  border-radius: var(--promien-maly); cursor: pointer; white-space: nowrap;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.przycisk:hover { background: #333; border-color: #333; }
+.przycisk:active { transform: scale(.98); }
+.przycisk:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.przycisk.drugorzedny { background: var(--panel); color: var(--tekst); border-color: var(--kontrolka); }
+.przycisk.drugorzedny:hover { background: var(--panel-2); }
+
+/* ===== Strefy wczytywania ===== */
+.wczytywanie { display: grid; grid-template-columns: 1fr 1fr; gap: var(--odstep); align-items: start; margin-bottom: var(--odstep); }
+.strefa {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  min-height: 200px; padding: 16px; border: 1px dashed var(--kontrolka); border-radius: var(--promien);
+  background: var(--panel); cursor: pointer; transition: border-color .15s, background .15s; overflow: hidden; text-align: center;
+}
+.strefa:hover, .strefa.przeciaganie { border-color: var(--tekst); background: #fafbfc; }
+.strefa:focus-within { outline: 2px solid var(--znacznik); outline-offset: 2px; }
+.strefa-opis { color: var(--tekst-2); font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
+.strefa-opis strong { color: var(--tekst); font-size: 16px; font-weight: 600; }
+.strefa.wczytana { border-style: solid; border-color: var(--ramka); }
+.strefa.wczytana .strefa-opis { font-size: 13px; }
+.miniatura { max-width: 100%; max-height: 230px; border-radius: 4px; }
+/* Podgląd przykładowego wyniku (pusty stan) */
+.podglad-naglowek { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: var(--odstep); }
+.podglad-naglowek h2 { margin-bottom: 4px; }
+.podglad-naglowek p { color: var(--tekst-2); font-size: 14px; max-width: 70ch; }
+.podglad-obrazy { display: grid; grid-template-columns: 1fr 1fr; gap: var(--odstep); }
+.podglad-obrazy canvas { width: 100%; height: auto; aspect-ratio: 900 / 560; border-radius: 4px; display: block; background: var(--panel-2); }
+.podglad-obrazy figcaption { color: var(--tekst-2); padding: 8px 0 0; }
+
+/* ===== Wynik wykrywania ===== */
+.uklad-wyniku { display: grid; grid-template-columns: 290px 1fr; gap: var(--odstep); align-items: start; margin-bottom: 40px; }
+.parametry h2 { margin-bottom: 18px; }
+.parametr { margin-bottom: 20px; }
+.parametr label { display: flex; justify-content: space-between; font-weight: 500; font-size: 14px; margin-bottom: 6px; }
+.parametr output, .pole output { font-variant-numeric: tabular-nums; font-weight: 500; color: var(--tekst); }
+.parametr small { display: block; color: var(--tekst-2); font-size: 13px; margin-top: 2px; }
+.parametr label.przelacznik { justify-content: flex-start; gap: 8px; align-items: center; margin: 8px 0 0; font-weight: 400; color: var(--tekst); cursor: pointer; }
+
+input[type=range] { width: 100%; accent-color: var(--glowny); cursor: pointer; }
+input[type=range]:disabled { opacity: .35; }
+input[type=checkbox] { accent-color: var(--glowny); width: 16px; height: 16px; }
+
+.wynik { display: flex; flex-direction: column; gap: 14px; }
+.pasek-wyniku { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.licznik { font-size: 30px; font-weight: 600; letter-spacing: -0.02em; margin-right: 8px; font-variant-numeric: tabular-nums; }
+.licznik-opis { color: var(--tekst-2); font-size: 14px; }
+.wynik canvas, .plansza canvas { width: 100%; height: auto; border-radius: 4px; display: block; background: var(--panel-2); }
+.czas { color: var(--tekst-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+.przelacznik-obrazu, .segmenty { display: flex; gap: 2px; background: var(--panel-2); border-radius: var(--promien-maly); padding: 3px; }
+.mini, .segmenty button {
+  background: none; border: none; color: var(--tekst-2); font: inherit; font-size: 14px; font-weight: 500;
+  padding: 5px 12px; border-radius: 4px; cursor: pointer; transition: color .15s, background .15s;
+}
+.mini:hover, .segmenty button:hover { color: var(--tekst); }
+.mini.aktywna, .segmenty button.aktywna { background: var(--panel); color: var(--tekst); box-shadow: 0 0 0 1px var(--ramka); }
+
+/* ===== Etapy ===== */
+.siatka-etapow { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--odstep); }
+.siatka-etapow figure, .plansza figure { background: var(--panel); border: 1px solid var(--ramka); border-radius: var(--promien); padding: 10px; }
+.siatka-etapow canvas { width: 100%; height: auto; border-radius: 4px; display: block; }
+figcaption { font-size: 14px; color: var(--tekst); padding: 10px 4px 2px; }
+figcaption b { color: var(--tekst-2); font-weight: 500; }
+figcaption i, figcaption span { color: var(--tekst-2); font-style: normal; }
+
+/* ===== Gra ===== */
+.ustawienia-gry { display: grid; grid-template-columns: 300px 1fr; gap: 28px; margin-bottom: var(--odstep); }
+.strefa.mala { min-height: 200px; }
+.opcje-gry { display: flex; flex-direction: column; gap: 20px; justify-content: center; }
+.pole { display: flex; flex-direction: column; gap: 8px; max-width: 420px; }
+.pole > span, .pole > label { font-weight: 500; font-size: 14px; display: flex; justify-content: space-between; }
+.segmenty { align-self: flex-start; }
+.przyciski-gry { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.pasek-gry { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: var(--odstep); padding: 14px 20px; }
+.statystyki { display: flex; gap: 32px; }
+.statystyki > div { display: flex; align-items: baseline; }
+
+.plansza { display: grid; grid-template-columns: 1fr 1fr; gap: var(--odstep); }
+.plansza canvas { cursor: crosshair; }
+.plansza figcaption { color: var(--tekst-2); }
+
+.komunikat {
+  margin-bottom: var(--odstep); padding: 12px 16px; border-radius: var(--promien); font-weight: 500; font-size: 14px;
+  background: var(--panel); border: 1px solid var(--ramka); color: var(--tekst);
+}
+.komunikat.sukces { background: #e6f6ec; border-color: #bfe5cc; color: #0f3d22; }
+
+.lista-zmian { margin-top: var(--odstep); }
+.lista-zmian ol { padding-left: 22px; color: var(--tekst-2); columns: 2; column-gap: 32px; }
+.lista-zmian li { margin-bottom: 4px; }
+.lista-zmian li b { color: var(--tekst); font-weight: 500; }
+
+/* ===== Opis ===== */
+.opis-kroki {
+  background: var(--panel); border: 1px solid var(--ramka); border-radius: var(--promien);
+  margin-bottom: 40px; counter-reset: krok;
+}
+.krok {
+  display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 10px 32px;
+  padding: 20px 24px; border-top: 1px solid var(--ramka); align-items: start;
+}
+.krok:first-child { border-top: none; }
+.krok h3 { margin: 0; grid-row: span 2; }
+.krok h3::before { counter-increment: krok; content: counter(krok) ". "; color: var(--tekst-2); font-weight: 500; }
+.krok p { color: var(--tekst); font-size: 15px; max-width: 62ch; }
+.krok p b { font-weight: 600; }
+.krok .wzor {
+  grid-column: 2; justify-self: start;
+  padding: 8px 12px; border-radius: var(--promien-maly); background: var(--panel-2);
+  color: var(--tekst); font-size: 14px; font-style: italic; font-variant-numeric: tabular-nums;
+}
+.tytul-podsekcji { font-size: 18px; margin-bottom: 14px; }
+.weryfikacja p { color: var(--tekst); max-width: 80ch; }
+
+/* ===== Stopka ===== */
+.stopka { padding: 20px var(--bok); color: var(--tekst-2); font-size: 14px; border-top: 1px solid var(--ramka); background: var(--panel); }
+.stopka a { color: var(--tekst); text-decoration: underline; text-underline-offset: 3px; }
+.stopka a:hover { text-decoration-thickness: 2px; }
+.stopka b { color: var(--tekst); font-weight: 500; }
+
+/* ===== Responsywność ===== */
+@media (max-width: 1000px) {
+  .uklad-wyniku, .ustawienia-gry { grid-template-columns: 1fr; }
+  .siatka-etapow { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 720px) {
+  h1 { font-size: 22px; }
+  .naglowek { flex-direction: column; align-items: stretch; gap: 0; }
+  .logo { padding: 14px 0 4px; }
+  .zakladki { justify-content: space-between; gap: 12px; overflow-x: auto; }
+  .zakladka { padding: 12px 0; white-space: nowrap; font-size: 14px; }
+  .wczytywanie { grid-template-columns: 1fr 1fr; }
+  .strefa { min-height: 150px; }
+  .podglad-naglowek { flex-direction: column; gap: 12px; }
+  .podglad-obrazy { grid-template-columns: 1fr; }
+  .plansza, .siatka-etapow { grid-template-columns: 1fr; }
+  .lista-zmian ol { columns: 1; }
+  .statystyki { gap: 20px; }
+  .licznik { font-size: 24px; }
+  .krok { padding: 16px; grid-template-columns: 1fr; }
+  .krok h3 { grid-row: auto; }
+  .krok .wzor { grid-column: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

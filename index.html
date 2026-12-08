@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Znajdź różnice – wykrywanie różnic między obrazami</title>
+  <meta name="description" content="Aplikacja internetowa do automatycznego wykrywania różnic między obrazami oraz generowania gry „Znajdź różnice”.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23141414'/><circle cx='13' cy='13' r='7' fill='none' stroke='%23ffffff' stroke-width='3'/><path d='M18 18l7 7' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="naglowek">
+    <div class="logo">Znajdź różnice</div>
+    <nav class="zakladki" role="tablist">
+      <button class="zakladka aktywna" data-sekcja="wykrywanie" role="tab">Wykrywanie różnic</button>
+      <button class="zakladka" data-sekcja="gra" role="tab">Gra</button>
+      <button class="zakladka" data-sekcja="opis" role="tab">Jak to działa?</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ================= TRYB: WYKRYWANIE RÓŻNIC ================= -->
+    <section id="wykrywanie" class="sekcja aktywna">
+      <div class="wstep">
+        <h1>Wykrywanie różnic między obrazami</h1>
+        <p>Wczytaj dwa podobne obrazy – aplikacja porówna je piksel po pikselu i zaznaczy miejsca, które się różnią.</p>
+      </div>
+
+      <div class="wczytywanie">
+        <label class="strefa" id="strefaA">
+          <input type="file" accept="image/*" id="plikA" hidden>
+          <canvas class="miniatura" id="miniA" hidden></canvas>
+          <span class="strefa-opis"><strong>Obraz A</strong>Przeciągnij plik lub kliknij</span>
+        </label>
+        <label class="strefa" id="strefaB">
+          <input type="file" accept="image/*" id="plikB" hidden>
+          <canvas class="miniatura" id="miniB" hidden></canvas>
+          <span class="strefa-opis"><strong>Obraz B</strong>Przeciągnij plik lub kliknij</span>
+        </label>
+      </div>
+
+      <div class="panel podglad" id="podglad">
+        <div class="podglad-naglowek">
+          <div>
+            <h2>Przykładowy wynik</h2>
+            <p id="podgladOpis">Para obrazów z 8 ukrytymi różnicami, porównana przy domyślnych parametrach.</p>
+          </div>
+          <button class="przycisk" id="przykladWykrywanie">Otwórz ten przykład</button>
+        </div>
+        <div class="podglad-obrazy">
+          <figure><canvas id="podgladA"></canvas><figcaption>Obraz A</figcaption></figure>
+          <figure><canvas id="podgladB"></canvas><figcaption>Obraz B z zaznaczonymi różnicami</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="uklad-wyniku" id="ukladWyniku" hidden>
+        <aside class="panel parametry">
+          <h2>Parametry</h2>
+
+          <div class="parametr">
+            <label for="pSigma">Filtr Gaussa (σ) <output id="oSigma"></output></label>
+            <input type="range" id="pSigma" min="0" max="4" step="0.5">
+            <small>Redukcja szumu przed porównaniem</small>
+          </div>
+
+          <div class="parametr">
+            <label class="przelacznik"><input type="checkbox" id="pKolor"> Porównuj kolory (kanały RGB)</label>
+            <small>Wyłączone – porównywana jest tylko skala szarości</small>
+          </div>
+
+          <div class="parametr">
+            <label for="pProg">Próg binaryzacji <output id="oProg"></output></label>
+            <input type="range" id="pProg" min="2" max="120" step="1">
+            <label class="przelacznik"><input type="checkbox" id="pOtsu"> Automatyczny próg (metoda Otsu)</label>
+          </div>
+
+          <div class="parametr">
+            <label for="pOtwarcie">Otwarcie <output id="oOtwarcie"></output></label>
+            <input type="range" id="pOtwarcie" min="0" max="4" step="1">
+            <small>Usuwa pojedyncze zakłócone piksele</small>
+          </div>
+
+          <div class="parametr">
+            <label for="pZamkniecie">Zamknięcie <output id="oZamkniecie"></output></label>
+            <input type="range" id="pZamkniecie" min="0" max="12" step="1">
+            <small>Łączy fragmenty jednej różnicy</small>
+          </div>
+
+          <div class="parametr">
+            <label for="pMinPole">Minimalne pole obszaru <output id="oMinPole"></output></label>
+            <input type="range" id="pMinPole" min="0" max="1500" step="10">
+            <small>Mniejsze obszary są pomijane</small>
+          </div>
+
+          <button class="przycisk drugorzedny" id="resetParametrow">Przywróć domyślne</button>
+        </aside>
+
+        <div class="panel wynik">
+          <div class="pasek-wyniku">
+            <div>
+              <span class="licznik" id="licznikRoznic">0</span>
+              <span class="licznik-opis">wykrytych różnic</span>
+            </div>
+            <div class="przelacznik-obrazu">
+              <button class="mini aktywna" data-widok="B">Obraz B</button>
+              <button class="mini" data-widok="A">Obraz A</button>
+            </div>
+            <button class="przycisk drugorzedny" id="pobierzWynik">Pobierz wynik</button>
+          </div>
+          <canvas id="plotnoWyniku"></canvas>
+          <p class="czas" id="czasObliczen"></p>
+        </div>
+      </div>
+
+      <div class="etapy" id="etapy" hidden>
+        <h2>Etapy przetwarzania</h2>
+        <div class="siatka-etapow">
+          <figure><canvas id="etap1"></canvas><figcaption><b>1.</b> Skala szarości</figcaption></figure>
+          <figure><canvas id="etap2"></canvas><figcaption><b>2.</b> Filtr Gaussa</figcaption></figure>
+          <figure><canvas id="etap3"></canvas><figcaption><b>3.</b> Obraz różnicowy |A − B| <i>(znormalizowany)</i></figcaption></figure>
+          <figure><canvas id="etap4"></canvas><figcaption><b>4.</b> Progowanie <span id="opisProgu"></span></figcaption></figure>
+          <figure><canvas id="etap5"></canvas><figcaption><b>5.</b> Po operacjach morfologicznych</figcaption></figure>
+          <figure><canvas id="etap6"></canvas><figcaption><b>6.</b> Spójne obszary (etykiety)</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TRYB: GRA ================= -->
+    <section id="gra" class="sekcja">
+      <div class="wstep">
+        <h1>Gra „Znajdź różnice”</h1>
+        <p>Wczytaj dowolne zdjęcie – aplikacja sama ukryje w nim różnice. Klikaj w miejsca, które się różnią. Najlepiej sprawdzają się zdjęcia z wyraźnymi obiektami na jednolitym tle.</p>
+      </div>
+
+      <div class="panel ustawienia-gry">
+        <label class="strefa mala" id="strefaGra">
+          <input type="file" accept="image/*" id="plikGra" hidden>
+          <canvas class="miniatura" id="miniGra" hidden></canvas>
+          <span class="strefa-opis"><strong>Twoje zdjęcie</strong>Przeciągnij plik lub kliknij</span>
+        </label>
+        <div class="opcje-gry">
+          <div class="pole">
+            <span>Poziom trudności</span>
+            <div class="segmenty" id="poziom">
+              <button data-poziom="latwy">Łatwy</button>
+              <button data-poziom="sredni" class="aktywna">Średni</button>
+              <button data-poziom="trudny">Trudny</button>
+            </div>
+          </div>
+          <div class="pole">
+            <label for="liczbaRoznic">Liczba różnic <output id="oLiczba">6</output></label>
+            <input type="range" id="liczbaRoznic" min="3" max="10" step="1" value="6">
+          </div>
+          <div class="przyciski-gry">
+            <button class="przycisk" id="generujGre">Generuj grę</button>
+            <button class="przycisk drugorzedny" id="przykladGra">Użyj przykładowego obrazu</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="planszaGry" hidden>
+        <div class="pasek-gry panel">
+          <div class="statystyki">
+            <div><span class="licznik" id="znalezione">0/0</span><span class="licznik-opis">znalezione</span></div>
+            <div><span class="licznik" id="czasGry">0:00</span><span class="licznik-opis">czas</span></div>
+            <div><span class="licznik" id="bledy">0</span><span class="licznik-opis">błędy</span></div>
+          </div>
+          <div class="przyciski-gry">
+            <button class="przycisk drugorzedny" id="podpowiedz">Podpowiedź</button>
+            <button class="przycisk drugorzedny" id="pokazRozwiazanie">Pokaż rozwiązanie</button>
+            <button class="przycisk drugorzedny" id="sprawdzAlgorytmem">Sprawdź algorytmem</button>
+            <button class="przycisk drugorzedny" id="pobierzGre">Pobierz obrazy</button>
+          </div>
+        </div>
+
+        <div class="komunikat" id="komunikatGry" hidden></div>
+
+        <div class="plansza">
+          <figure><canvas id="graLewy"></canvas><figcaption>Oryginał</figcaption></figure>
+          <figure><canvas id="graPrawy"></canvas><figcaption>Kopia z różnicami</figcaption></figure>
+        </div>
+
+        <div class="panel lista-zmian" id="listaZmian" hidden>
+          <h2>Wprowadzone zmiany</h2>
+          <ol id="listaZmianElementy"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= OPIS DZIAŁANIA ================= -->
+    <section id="opis" class="sekcja">
+      <div class="wstep">
+        <h1>Jak to działa?</h1>
+        <p>Wszystkie algorytmy zostały zaimplementowane samodzielnie – operują bezpośrednio na pikselach obrazu, bez gotowych bibliotek do przetwarzania obrazu.</p>
+      </div>
+
+      <h2 class="tytul-podsekcji">Wykrywanie różnic</h2>
+      <div class="opis-kroki">
+        <article class="krok">
+          <h3>Skala szarości</h3>
+          <p>Każdy piksel kolorowy zamieniany jest na jedną wartość jasności – średnią ważoną składowych RGB. Porównujemy wtedy jeden kanał zamiast trzech.</p>
+          <p class="wzor">Y = 0,299·R + 0,587·G + 0,114·B</p>
+        </article>
+        <article class="krok">
+          <h3>Filtr Gaussa</h3>
+          <p>Splot obrazu z maską Gaussa usuwa szum i artefakty kompresji JPEG, które mogłyby zostać uznane za różnice. Maska jest separowalna, więc liczymy dwa przebiegi 1D (poziomy i pionowy).</p>
+          <p class="wzor">G(x) = e<sup>−x² / 2σ²</sup></p>
+        </article>
+        <article class="krok">
+          <h3>Obraz różnicowy</h3>
+          <p>Dla każdego piksela liczymy wartość bezwzględną różnicy jasności obu obrazów. Jasne miejsca oznaczają zmiany. Sama skala szarości nie zauważa zmiany barwy o tej samej jasności, dlatego domyślnie porównywane są też kanały R, G i B – wybierana jest największa z różnic.</p>
+          <p class="wzor">D(x, y) = max(|ΔY|, |ΔR|, |ΔG|, |ΔB|)</p>
+        </article>
+        <article class="krok">
+          <h3>Progowanie</h3>
+          <p>Obraz różnicowy zamieniany jest na obraz binarny. Próg może być ustawiony ręcznie albo wyznaczony automatycznie metodą Otsu, która maksymalizuje wariancję międzyklasową.</p>
+          <p class="wzor">B(x, y) = 1, gdy D(x, y) &gt; T, w przeciwnym razie 0</p>
+        </article>
+        <article class="krok">
+          <h3>Morfologia matematyczna</h3>
+          <p><b>Otwarcie</b> (erozja → dylatacja) usuwa pojedyncze zakłócone piksele. <b>Zamknięcie</b> (dylatacja → erozja) łączy fragmenty jednej różnicy w spójny obszar. Element strukturalny to kwadrat o boku 2r + 1.</p>
+          <p class="wzor">A ∘ S = (A ⊖ S) ⊕ S &nbsp;&nbsp; A • S = (A ⊕ S) ⊖ S</p>
+        </article>
+        <article class="krok">
+          <h3>Etykietowanie obszarów</h3>
+          <p>Algorytm przeszukuje obraz binarny i grupuje sąsiadujące piksele (sąsiedztwo 8-spójne). Każda grupa to jedna różnica – wyznaczamy jej prostokąt otaczający, a zbyt małe obszary odrzucamy.</p>
+        </article>
+      </div>
+
+      <h2 class="tytul-podsekcji">Generator gry</h2>
+      <div class="opis-kroki">
+        <article class="krok">
+          <h3>Wyszukiwanie obiektów</h3>
+          <p>W setkach losowych okien kolor tła szacowany jest na podstawie pikseli brzegowych. Gdy brzeg jest jednolity, piksele odległe od koloru tła tworzą maskę obiektu (segmentacja przez progowanie), a etykietowanie wybiera największy spójny obszar.</p>
+          <p class="wzor">maska(p) = 1, gdy ‖I(p) − tło‖ &gt; T</p>
+        </article>
+        <article class="krok">
+          <h3>Zmiany obiektów</h3>
+          <p>Każdy obiekt otrzymuje jedną zmianę: przesunięcie odcienia w HSV lub zmianę jasności, usunięcie, odbicie lustrzane, przesunięcie, zmianę rozmiaru (interpolacja dwuliniowa) albo skopiowanie w inne miejsce.</p>
+        </article>
+        <article class="krok">
+          <h3>Odtwarzanie tła</h3>
+          <p>Po usunięciu obiektu jego miejsce wypełniane jest fragmentem obrazu, którego otoczenie najlepiej pasuje do pierścienia pikseli wokół obiektu (dopasowanie wzorca). Obraz całkowy mapy Sobela pozwala odrzucić fragmenty zawierające inne obiekty.</p>
+          <p class="wzor">koszt = Σ |I(p) − I(p + Δ)|, p ∈ pierścień</p>
+        </article>
+        <article class="krok">
+          <h3>Gładkie krawędzie</h3>
+          <p>Piksele na brzegu obiektu są mieszaniną obiektu i tła. Ich udział α wyznaczany jest z odległości koloru od tła, dzięki czemu wklejony obiekt nie ma „obwódki” starego tła.</p>
+          <p class="wzor">wynik = źródło + (1 − α)·(nowe tło − stare tło)</p>
+        </article>
+      </div>
+
+      <div class="panel weryfikacja">
+        <h3>Weryfikacja algorytmu</h3>
+        <p>Oba tryby można połączyć: przycisk <b>„Sprawdź algorytmem”</b> w grze uruchamia wykrywanie różnic na parze obrazów utworzonej przez generator. Położenie ukrytych zmian jest znane, więc można obiektywnie sprawdzić, ile z nich algorytm wykrył poprawnie.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="stopka">
+    <p><a href="https://github.com/Denys169" target="_blank" rel="noopener">Denys169</a> · Projekt z przedmiotu <b>Przetwarzanie obrazu</b></p>
+  </footer>
+
+  <script src="js/przetwarzanie.js"></script>
+  <script src="js/wykrywanie.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/przyklad.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
